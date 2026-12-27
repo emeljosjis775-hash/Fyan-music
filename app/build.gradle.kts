@@ -10,8 +10,8 @@ android {
         applicationId = "com.fyan.music"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -26,4 +26,5 @@ dependencies {
     implementation(libs.activity.compose)
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.animation:animation")
+    implementation("androidx.media3:media3-exoplayer:1.9.0")
 }
