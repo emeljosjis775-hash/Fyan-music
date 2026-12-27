@@ -5,17 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.Crossfade
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.fyan.music.navigation.FloatingNav
+import com.fyan.music.player.PlayerViewModel
 import com.fyan.music.presentation.*
 import com.fyan.music.ui.AuroraBackground
+import com.fyan.music.ui.Purple
 
 class MainActivity : ComponentActivity() {
+    private val vm: PlayerViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -24,17 +30,17 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             var tab by rememberSaveable { mutableIntStateOf(0) }
-            AuroraBackground {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    Crossfade(tab, label = "page") { page ->
-                        when (page) {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Purple)) {
+                AuroraBackground {
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        when (tab) {
                             0 -> HomeScreen()
                             1 -> DiscoverScreen()
-                            2 -> LibraryScreen()
+                            2 -> MusicLibrary(vm)
                             else -> ProfileScreen()
                         }
+                        FloatingNav(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
                     }
-                    FloatingNav(tab, { tab = it }, Modifier.align(Alignment.BottomCenter))
                 }
             }
         }
