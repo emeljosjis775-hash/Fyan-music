@@ -20,8 +20,6 @@ import androidx.compose.ui.unit.sp
 import com.fyan.music.player.PlayerViewModel
 import com.fyan.music.ui.*
 
-private fun time(ms: Long) = "%d:%02d".format(ms / 60000, ms / 1000 % 60)
-
 @Composable
 fun MusicLibrary(vm: PlayerViewModel) {
     val permission = if (Build.VERSION.SDK_INT >= 33)
@@ -36,7 +34,7 @@ fun MusicLibrary(vm: PlayerViewModel) {
     var search by remember { mutableStateOf("") }
     LaunchedEffect(allowed) { if (allowed) vm.scan() }
 
-    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("Library", color = Color.White, fontSize = 30.sp)
         if (!allowed) {
             Text("Izinkan akses audio untuk menampilkan lagu di HP.", color = Muted)
@@ -56,37 +54,10 @@ fun MusicLibrary(vm: PlayerViewModel) {
             items(shown, key = { it.id }) { song ->
                 Column(Modifier.fillMaxWidth().clickable { vm.play(song) }.padding(vertical = 10.dp)) {
                     Text(
-                        song.title, color = if (song == vm.current) Cyan else Color.White,
+                        song.title, color = if (song.id == vm.current?.id) Cyan else Color.White,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(song.artist, color = Muted, fontSize = 12.sp, maxLines = 1)
-                }
-            }
-        }
-        vm.current?.let { song ->
-            GlassCard {
-                Text(song.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                var drag by remember { mutableStateOf<Float?>(null) }
-                Slider(
-                    value = drag ?: vm.position.toFloat(),
-                    valueRange = 0f..vm.duration.coerceAtLeast(1L).toFloat(),
-                    onValueChange = { drag = it },
-                    onValueChangeFinished = {
-                        drag?.let { vm.seek(it.toLong()) }
-                        drag = null
-                    }
-                )
-                Text("${time(vm.position)} / ${time(vm.duration)}", color = Muted, fontSize = 12.sp)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = vm::toggleShuffle) {
-                        Text("🔀", color = Color.White, fontSize = if (vm.shuffle) 22.sp else 14.sp)
-                    }
-                    TextButton(onClick = { vm.previous() }) { Text("⏮") }
-                    TextButton(onClick = vm::toggle) { Text(if (vm.playing) "⏸" else "▶", fontSize = 24.sp) }
-                    TextButton(onClick = { vm.next() }) { Text("⏭") }
-                    TextButton(onClick = vm::cycleRepeat) {
-                        Text(listOf("Ulang: off", "Ulang 1", "Ulang semua")[vm.repeat], fontSize = 11.sp)
-                    }
                 }
             }
         }
